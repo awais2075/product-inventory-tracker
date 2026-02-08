@@ -4,6 +4,7 @@ import com.access.productInventoryTracker.dto.ProductDTO;
 import com.access.productInventoryTracker.model.Product;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -25,9 +26,15 @@ public class ProductService {
             product.getId(),
             product.getName(),
             product.getPrice(),
-            product.getCategory().toLowerCase(),
+            normalizeCategory(product.getCategory()),
             product.isAvailable()
         );
+    }
+
+    private String normalizeCategory(String category) {
+        return Optional.ofNullable(category)
+                .map(c -> c.trim().toLowerCase())
+                .orElse("");
     }
     
     // Get all products as DTOs
