@@ -4,14 +4,18 @@ import com.access.productInventoryTracker.dto.ProductDTO;
 import com.access.productInventoryTracker.model.Product;
 import com.access.productInventoryTracker.repository.ProductRepository;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
 public class ProductServiceTest {
@@ -22,6 +26,7 @@ public class ProductServiceTest {
     @InjectMocks
     private ProductService productService;
 
+    @BeforeEach
     public void setupMockProducts() {
         List<Product> mockProducts = Arrays.asList(
             new Product(1L, "Laptop", 1500.0, "Electronics", true),
@@ -50,5 +55,46 @@ public class ProductServiceTest {
     }
 
     // Your tests here...
+
+    @Test
+    public void shouldReturnProducts_WhenGivenPriceRangeIsValid() {
+        var expectedProducts = Arrays.asList(
+                new ProductDTO(19L, "Mountain Bike", 489.0, "outdoor", true),
+                new ProductDTO(16L, "Gaming Console", 499.99, "electronics", true)
+        );
+
+        var actualProducts = productService.getProductsByPriceRange(400.0, 500.0);
+
+        assertEquals(expectedProducts.size(), actualProducts.size());
+        assertTrue(expectedProducts.containsAll(actualProducts) && actualProducts.containsAll(expectedProducts));
+    }
+
+    @Test
+    public void shouldReturnEmptyProductsList_WhenGivenPriceRangeIsInvalid() {
+        var expectedProducts = List.of();
+
+        var actualProducts = productService.getProductsByPriceRange(490.0, 495.0);
+
+        assertEquals(expectedProducts.size(), actualProducts.size());
+        assertTrue(expectedProducts.containsAll(actualProducts) && actualProducts.containsAll(expectedProducts));
+    }
+
+    @Test
+    public void shouldReturnIllegalArgumentException_WhenMinOrMaxPriceIsInfinite() {
+        var exception = assertThrows(IllegalArgumentException.class, () -> productService.getProductsByPriceRange(1.00 / 0.0, 10.0));
+        assertEquals("Price range must be finite numbers.", exception.getMessage());
+    }
+
+    @Test
+    public void shouldReturnIllegalArgumentException_WhenMinOrMaxPriceIsNegative() {
+        var exception = assertThrows(IllegalArgumentException.class, () -> productService.getProductsByPriceRange(-1.00, 10.0));
+        assertEquals("Price range cannot be negative.", exception.getMessage());
+    }
+
+    @Test
+    public void shouldReturnIllegalArgumentException_WhenMinPriceIsGreaterThanMaxPrice() {
+        var exception = assertThrows(IllegalArgumentException.class, () -> productService.getProductsByPriceRange(20.00, 10.0));
+        assertEquals("min price must be <= max price.", exception.getMessage());
+    }
 
 }

@@ -50,4 +50,26 @@ public class ProductService {
             .collect(Collectors.toList());
     }
 
+
+    public List<ProductDTO> getProductsByPriceRange(double min, double max) {
+        validatePriceRange(min, max);
+
+        return productRepository.findAll().stream()
+                .filter(product -> product.getPrice() >= min && product.getPrice() <= max)
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    private void validatePriceRange(double min, double max) {
+        if (!Double.isFinite(min) || !Double.isFinite(max)) {
+            throw new IllegalArgumentException("Price range must be finite numbers.");
+        }
+        if (min < 0 || max < 0) {
+            throw new IllegalArgumentException("Price range cannot be negative.");
+        }
+        if (min > max) {
+            throw new IllegalArgumentException("min price must be <= max price.");
+        }
+    }
+
 }
