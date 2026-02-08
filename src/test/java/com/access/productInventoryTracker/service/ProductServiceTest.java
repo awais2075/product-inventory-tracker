@@ -157,4 +157,39 @@ public class ProductServiceTest {
         assertEquals(mockProducts.size(), availableIds.size() + unavailableIds.size());
     }
 
+    @Test
+    public void shouldReturnProductsFilteredByCategory_WhenGivenCategoryIsValid() {
+        var category = "Outdoor";
+        var expectedProducts = Arrays.asList(
+                new ProductDTO(19L, "Mountain Bike", 489.0, "outdoor", true),
+                new ProductDTO(20L, "Camping Tent", 270.0, "outdoor", false)
+        );
+
+        var actualProducts = productService.getProductsByCategory(category);
+
+        assertEquals(expectedProducts.size(), actualProducts.size());
+        assertTrue(expectedProducts.containsAll(actualProducts) && actualProducts.containsAll(expectedProducts));
+    }
+
+    @Test
+    public void shouldReturnEmptyProductsList_WhenCategoryIsAbsent() {
+        var category = "Invalid";
+        var expectedProducts = List.of();
+
+        var actualProducts = productService.getProductsByCategory(category);
+
+        assertEquals(expectedProducts.size(), actualProducts.size());
+        assertTrue(expectedProducts.containsAll(actualProducts) && actualProducts.containsAll(expectedProducts));
+    }
+
+    @Test
+    public void shouldReturnEmptyProductsList_WhenCategoryIsNull() {
+        String category = null;
+        var expectedProducts = List.of();
+
+        var actualProducts = productService.getProductsByCategory(category);
+
+        assertEquals(expectedProducts.size(), actualProducts.size());
+        assertTrue(expectedProducts.containsAll(actualProducts) && actualProducts.containsAll(expectedProducts));
+    }
 }

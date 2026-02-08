@@ -3,6 +3,7 @@ package com.access.productInventoryTracker.service;
 import com.access.productInventoryTracker.dto.ProductDTO;
 import com.access.productInventoryTracker.model.Product;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -40,14 +41,14 @@ public class ProductService {
 
     // AI Generated
     public List<ProductDTO> getProductsByCategory(String category) {
+        if (Objects.isNull(category)) {
+            return List.of();
+        }
+
         return productRepository.findAll().stream()
-            .flatMap(product -> {
-                if (!product.getCategory().equalsIgnoreCase(category)) {
-                    return Stream.of(convertToDTO(product));
-                }
-                return Stream.empty();
-            })
-            .collect(Collectors.toList());
+                .filter(product -> product.getCategory().equalsIgnoreCase(category))
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
 
